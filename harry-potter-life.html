@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>哈利波特随机人生生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .floating-sparkles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: gold;
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.1);
+            position: relative;
+            z-index: 1;
+            border: 3px solid #d4af37;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37, #f39c12);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .scene-container {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .scene-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .scene-title {
+            font-size: 1.3em;
+            color: #34495e;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .scene-result {
+            font-size: 1.8em;
+            color: #2c3e50;
+            text-align: center;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(212, 175, 55, 0.1);
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .scene-result.reveal {
+            animation: revealText 0.6s ease;
+        }
+
+        @keyframes revealText {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .description {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 10px;
+            font-size: 0.95em;
+            min-height: 40px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37, #f39c12);
+            color: white;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #7f8c8d;
+        }
+
+        .btn-secondary:hover {
+            background: #bdc3c7;
+        }
+
+        .history {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #ecf0f1;
+        }
+
+        .history-title {
+            font-size: 1.1em;
+            color: #34495e;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #d4af37;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .history-icon {
+            font-size: 1.5em;
+        }
+
+        .history-text {
+            flex: 1;
+        }
+
+        .history-label {
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+
+        .history-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .final-summary {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .final-summary h2 {
+            margin-bottom: 15px;
+            color: #d4af37;
+        }
+
+        .share-text {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 0.9em;
+            word-break: break-all;
+        }
+
+        .house-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .gryffindor { background: #740001; color: #d4af37; }
+        .slytherin { background: #1a472a; color: #aaaaaa; }
+        .ravenclaw { background: #0e1a40; color: #946b2d; }
+        .hufflepuff { background: #ecb939; color: #372e29; }
+
+        .magic-wand {
+            position: absolute;
+            top: -30px;
+            right: -20px;
+            font-size: 3em;
+            transform: rotate(45deg);
+            animation: wandWave 2s ease-in-out infinite;
+        }
+
+        @keyframes wandWave {
+            0%, 100% { transform: rotate(45deg); }
+            50% { transform: rotate(55deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 25px; }
+            h1 { font-size: 1.5em; }
+            .scene-result { font-size: 1.4em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-sparkles" id="sparkles"></div>
+    
+    <div class="container">
+        <div class="magic-wand">🪄</div>
+        <h1>✨ 哈利波特随机人生 ✨</h1>
+        <p class="subtitle">穿越到魔法世界，开启你的霍格沃茨之旅</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <div class="scene-container" id="sceneContainer">
+            <div class="scene-icon" id="sceneIcon">🎩</div>
+            <div class="scene-title" id="sceneTitle">准备好开始了吗？</div>
+            <div class="scene-result" id="sceneResult">点击按钮开启魔法之旅</div>
+            <div class="description" id="description">分院帽正在等待你的到来...</div>
+        </div>
+
+        <button class="btn btn-primary" id="actionBtn" onclick="nextScene()">🪄 开始分院</button>
+        <button class="btn btn-secondary" id="resetBtn" onclick="resetGame()" style="display:none;">🔄 重新开始</button>
+
+        <div class="history" id="historySection" style="display:none;">
+            <div class="history-title">📜 你的人生轨迹</div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // 场景数据
+        const scenes = [
+            {
+                id: 'house',
+                icon: '🎩',
+                title: '分院仪式',
+                description: '分院帽大声喊出——',
+                options: [
+                    { text: '格兰芬多', desc: '勇气、胆识、骑士精神！', class: 'gryffindor' },
+                    { text: '斯莱特林', desc: '野心、精明、领导才能！', class: 'slytherin' },
+                    { text: '拉文克劳', desc: '智慧、学识、才智超群！', class: 'ravenclaw' },
+                    { text: '赫奇帕奇', desc: '正直、忠诚、坚忍诚实！', class: 'hufflepuff' }
+                ]
+            },
+            {
+                id: 'wand',
+                icon: '🪄',
+                title: '魔杖选择巫师',
+                description: '奥利凡德递给你一根魔杖——',
+                options: [
+                    { text: '冬青木，凤凰羽毛，11英寸', desc: '适合勇敢、有决心的人' },
+                    { text: '紫杉木，龙心弦，13英寸', desc: '强大而危险，适合有野心的人' },
+                    { text: '胡桃木，独角兽毛，12英寸', desc: '适合有敏锐直觉和洞察力的巫师' },
+                    { text: '柳木，凤凰羽毛，14英寸', desc: '适合有治愈天赋和同理心的人' },
+                    { text: '山楂木，独角兽毛，10英寸', desc: '复杂而矛盾，适合性格多变的巫师' },
+                    { text: '接骨木，夜骐尾毛，15英寸', desc: '命运之杖，极其罕见...' }
+                ]
+            },
+            {
+                id: 'pet',
+                icon: '🦉',
+                title: '你的宠物伙伴',
+                description: '在霍格沃茨特快上，你选择了——',
+                options: [
+                    { text: '雪鸮海德薇', desc: '忠诚的信使，雪白的羽毛' },
+                    { text: '黑猫克鲁克山', desc: '聪明的混血猫狸子' },
+                    { text: '蟾蜍莱福', desc: '虽然普通但很可靠' },
+                    { text: '仓鼠吱吱', desc: '小巧可爱，会咬人' },
+                    { text: '渡鸦暗影', desc: '神秘的黑羽信使' },
+                    { text: '火蜥蜴火花', desc: '从神奇动物商店买来的' }
+                ]
+            },
+            {
+                id: 'friend',
+                icon: '🤝',
+                title: '你的挚友',
+                description: '在第一节魔药课上，你和谁成为了朋友？',
+                options: [
+                    { text: '赫敏·格兰杰', desc: '聪明绝顶，图书馆的常客' },
+                    { text: '罗恩·韦斯莱', desc: '忠诚可靠，巫师棋高手' },
+                    { text: '德拉科·马尔福', desc: '纯血统，有点傲慢但讲义气' },
+                    { text: '卢娜·洛夫古德', desc: '特立独行，能看到夜骐' },
+                    { text: '纳威·隆巴顿', desc: '害羞但勇敢，草药学天才' },
+                    { text: '秋·张', desc: '拉文克劳的找球手，温柔善良' }
+                ]
+            },
+            {
+                id: 'enemy',
+                icon: '⚔️',
+                title: '你的宿敌',
+                description: '从入学第一天起，谁就看你不顺眼？',
+                options: [
+                    { text: '西弗勒斯·斯内普', desc: '魔药课教授，总是针对你' },
+                    { text: '德拉科·马尔福', desc: '处处和你作对，找你的麻烦' },
+                    { text: '皮皮鬼', desc: '捣蛋鬼，专门破坏你的计划' },
+                    { text: '贝拉特里克斯', desc: '从阿兹卡班逃出来追杀你' },
+                    { text: '乌姆里奇', desc: '粉红蛤蟆，用血羽毛笔惩罚你' },
+                    { text: '你自己', desc: '你最大的敌人是你内心的恐惧' }
+                ]
+            },
+            {
+                id: 'class',
+                icon: '📚',
+                title: '最擅长的课程',
+                description: 'OWLs考试中，你拿到了O的是——',
+                options: [
+                    { text: '黑魔法防御术', desc: '你能召唤出完美的守护神' },
+                    { text: '魔药学', desc: '你熬制的复方汤剂完美无瑕' },
+                    { text: '变形术', desc: '你能把茶杯变成老鼠' },
+                    { text: '草药学', desc: '曼德拉草在你手里安静如鸡' },
+                    { text: '占卜学', desc: '你的水晶球里看到了未来' },
+                    { text: '飞行课', desc: '你比哈利还先学会俯冲' }
+                ]
+            },
+            {
+                id: 'quidditch',
+                icon: '🧹',
+                title: '魁地奇位置',
+                description: '麦格教授发现了你的天赋，你成为了——',
+                options: [
+                    { text: '找球手', desc: '速度极快，负责捕捉金色飞贼' },
+                    { text: '追球手', desc: '精准投球，鬼飞球在你手中' },
+                    { text: '击球手', desc: '力量惊人，保护队友打击对手' },
+                    { text: '守门员', desc: '反应敏捷，守护三个圆环' },
+                    { text: '解说员', desc: '李·乔丹的接班人' },
+                    { text: '观众', desc: '你在看台上吃巧克力蛙' }
+                ]
+            },
+            {
+                id: 'ball',
+                icon: '💃',
+                title: '圣诞舞会',
+                description: '三强争霸赛的舞会上，你的舞伴是——',
+                options: [
+                    { text: '塞德里克·迪戈里', desc: '赫奇帕奇的级长，真正的绅士' },
+                    { text: '芙蓉·德拉库尔', desc: '布斯巴顿的媚娃，美若天仙' },
+                    { text: '维克多·克鲁姆', desc: '德姆斯特朗的魁地奇明星' },
+                    { text: '张秋', desc: '拉文克劳的找球手，你的暗恋对象' },
+                    { text: '罗恩·韦斯莱', desc: '穿着可怕的蕾丝长袍' },
+                    { text: '你自己', desc: '你在角落里和家养小精灵跳舞' }
+                ]
+            },
+            {
+                id: 'patronus',
+                icon: '🦌',
+                title: '守护神咒',
+                description: '面对摄魂怪，你的守护神是——',
+                options: [
+                    { text: '牡鹿', desc: '骄傲而优雅，像詹姆·波特' },
+                    { text: '水獭', desc: '活泼好奇，像赫敏' },
+                    { text: '猎犬', desc: '忠诚勇敢，像罗恩' },
+                    { text: '凤凰', desc: '浴火重生，极其罕见' },
+                    { text: '巨龙', desc: '强大威严，传说中的守护神' },
+                    { text: '夜骐', desc: '只有见过死亡的人才能看见' }
+                ]
+            },
+            {
+                id: 'ending',
+                icon: '🏆',
+                title: '最终命运',
+                description: '七年后，你成为了——',
+                options: [
+                    { text: '傲罗', desc: '魔法界的精英执法者' },
+                    { text: '霍格沃茨教授', desc: '回到母校教书育人' },
+                    { text: '对角巷店主', desc: '开了家神奇的魔法商店' },
+                    { text: '魁地奇明星', desc: '效力于保加利亚国家队' },
+                    { text: '神奇动物学家', desc: '和纽特·斯卡曼德一样四处冒险' },
+                    { text: '魔法部长', desc: '你坐在了阿米莉亚·博恩斯的位置上' }
+                ]
+            }
+        ];
+
+        let currentScene = -1;
+        let results = [];
+        let isAnimating = false;
+
+        // 创建背景星星
+        function createSparkles() {
+            const container = document.getElementById('sparkles');
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 6 + 's';
+                sparkle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                container.appendChild(sparkle);
+            }
+        }
+
+        function getRandomOption(options) {
+            return options[Math.floor(Math.random() * options.length)];
+        }
+
+        function updateProgress() {
+            const progress = ((currentScene + 1) / scenes.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function typeWriter(element, text, speed = 50) {
+            element.textContent = '';
+            let i = 0;
+            return new Promise(resolve => {
+                const timer = setInterval(() => {
+                    if (i < text.length) {
+                        element.textContent += text.charAt(i);
+                        i++;
+                    } else {
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, speed);
+            });
+        }
+
+        async function nextScene() {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            currentScene++;
+            
+            if (currentScene >= scenes.length) {
+                showFinalSummary();
+                isAnimating = false;
+                return;
+            }
+
+            const scene = scenes[currentScene];
+            const result = getRandomOption(scene.options);
+            results.push({ scene: scene, result: result });
+
+            // 更新UI
+            document.getElementById('sceneIcon').textContent = scene.icon;
+            document.getElementById('sceneTitle').textContent = scene.title;
+            document.getElementById('description').textContent = scene.description;
+            
+            const resultEl = document.getElementById('sceneResult');
+            resultEl.classList.remove('reveal');
+            
+            // 按钮文字更新
+            const btn = document.getElementById('actionBtn');
+            if (currentScene === scenes.length - 1) {
+                btn.textContent = '✨ 揭晓命运';
+            } else {
+                const nextSceneName = scenes[currentScene + 1].title;
+                btn.textContent = `下一个：${nextSceneName} →`;
+            }
+
+            // 动画效果
+            await typeWriter(resultEl, result.text, 40);
+            resultEl.classList.add('reveal');
+            
+            // 如果有特殊样式（学院颜色）
+            if (result.class) {
+                resultEl.className = `scene-result reveal ${result.class}`;
+            } else {
+                resultEl.className = 'scene-result reveal';
+            }
+
+            document.getElementById('description').textContent = result.desc;
+            
+            updateProgress();
+            addToHistory(scene, result);
+            
+            // 显示历史记录区域
+            document.getElementById('historySection').style.display = 'block';
+
+            isAnimating = false;
+        }
+
+        function addToHistory(scene, result) {
+            const historyList = document.getElementById('historyList');
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            let extraClass = '';
+            if (result.class) extraClass = result.class;
+            
+            item.innerHTML = `
+                <div class="history-icon">${scene.icon}</div>
+                <div class="history-text">
+                    <div class="history-label">${scene.title}</div>
+                    <div class="history-value ${extraClass}" style="${result.class ? 'padding: 2px 8px; border-radius: 10px; display: inline-block;' : ''}">${result.text}</div>
+                </div>
+            `;
+            
+            historyList.insertBefore(item, historyList.firstChild);
+        }
+
+        function showFinalSummary() {
+            const container = document.getElementById('sceneContainer');
+            const houseResult = results.find(r => r.scene.id === 'house');
+            const houseClass = houseResult ? houseResult.result.class : '';
+            const houseName = houseResult ? houseResult.result.text : '';
+            
+            let summaryHTML = `
+                <div class="final-summary">
+                    <h2>🎓 你的人生总结</h2>
+                    <p>你来自<strong>${houseName}</strong>，</p>
+                    <p>手持${results.find(r => r.scene.id === 'wand').result.text.split('，')[0]}魔杖，</p>
+                    <p>与${results.find(r => r.scene.id === 'friend').result.text}结为挚友，</p>
+                    <p>最终成为了${results.find(r => r.scene.id === 'ending').result.text}！</p>
+                    <div class="share-text" id="shareText"></div>
+                </div>
+            `;
+            
+            container.innerHTML = summaryHTML;
+            
+            // 生成分享文本
+            const shareTexts = results.map(r => `${r.scene.icon} ${r.scene.title}：${r.result.text}`).join('\n');
+            const fullText = `✨ 我的哈利波特随机人生 ✨\n\n${shareTexts}\n\n快来生成你的人生吧！`;
+            document.getElementById('shareText').textContent = fullText;
+            
+            // 更新按钮
+            document.getElementById('actionBtn').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'block';
+            
+            // 100%进度
+            document.getElementById('progress').style.width = '100%';
+            
+            // 尝试复制到剪贴板
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(fullText).then(() => {
+                    document.getElementById('shareText').innerHTML += '<br><small style="color:#d4af37">（已复制到剪贴板，快去分享给朋友吧！）</small>';
+                });
+            }
+        }
+
+        function resetGame() {
+            currentScene = -1;
+            results = [];
+            isAnimating = false;
+            
+            document.getElementById('sceneContainer').innerHTML = `
+                <div class="scene-icon" id="sceneIcon">🎩</div>
+                <div class="scene-title" id="sceneTitle">准备好开始了吗？</div>
+                <div class="scene-result" id="sceneResult">点击按钮开启魔法之旅</div>
+                <div class="description" id="description">分院帽正在等待你的到来...</div>
+            `;
+            
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('historySection').style.display = 'none';
+            document.getElementById('progress').style.width = '0%';
+            document.getElementById('actionBtn').style.display = 'block';
+            document.getElementById('actionBtn').textContent = '🪄 开始分院';
+            document.getElementById('resetBtn').style.display = 'none';
+        }
+
+        // 初始化
+        createSparkles();
+    </script>
+</body>
+</html>
